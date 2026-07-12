@@ -1,0 +1,147 @@
+<mxfile host="app.diagrams.net" agent="architecture-doc" version="24.0.0">
+  <diagram name="Business Architecture" id="business-arch">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Title -->
+        <mxCell id="title" value="Odoo Connector — Business Architecture (E-Commerce ⇄ Odoo ERP synchronisation)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=18;fontStyle=1;fontColor=#323130;" vertex="1" parent="1">
+          <mxGeometry x="40" y="24" width="1000" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="Data flows one way (e-commerce → ERP) through a staging area with a human approval gate. Nothing reaches the ERP master data without a staff member accepting it." style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=12;fontColor=#605E5C;" vertex="1" parent="1">
+          <mxGeometry x="40" y="52" width="1200" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- ============ SOURCE: E-Commerce ============ -->
+        <mxCell id="ecom-zone" value="Source system" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FDF6E3;strokeColor=#D9A441;fontColor=#8A6D1B;verticalAlign=top;fontSize=12;fontStyle=1;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="40" y="120" width="240" height="420" as="geometry" />
+        </mxCell>
+        <mxCell id="ecom" value="E-Commerce platform&#10;(sales website / storefront)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D9A441;fontColor=#323130;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="70" y="170" width="180" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="ecom-prod" value="Products&#10;(catalog, price, image)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D9A441;fontColor=#605E5C;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="70" y="260" width="180" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="ecom-cust" value="Customers&#10;(partner records)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D9A441;fontColor=#605E5C;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="70" y="330" width="180" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="ecom-order" value="Orders&#10;(sales transactions)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D9A441;fontColor=#605E5C;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="70" y="400" width="180" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- ============ CONNECTOR (staging) ============ -->
+        <mxCell id="conn-zone" value="Odoo Connector — staging &amp; integration layer" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EFF6FC;strokeColor=#0078D4;fontColor=#004578;verticalAlign=top;fontSize=12;fontStyle=1;arcSize=4;" vertex="1" parent="1">
+          <mxGeometry x="360" y="120" width="440" height="600" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ingest" value="① Ingest via REST API&#10;Receive product / customer / order data pushed from the e-commerce side" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0078D4;fontColor=#323130;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="390" y="170" width="380" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="staging" value="② Staging records&#10;Incoming data is written to dedicated staging models — NOT to the ERP master data yet" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0078D4;fontColor=#323130;fontSize=11;verticalAlign=top;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="390" y="255" width="380" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="st-prod" value="sync.product" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DEECF9;strokeColor=#0078D4;fontColor=#004578;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="410" y="330" width="110" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="st-cust" value="sync.partner" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DEECF9;strokeColor=#0078D4;fontColor=#004578;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="530" y="330" width="100" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="st-order" value="sync.order" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DEECF9;strokeColor=#0078D4;fontColor=#004578;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="640" y="330" width="110" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- Approval gate -->
+        <mxCell id="gate" value="③ Human approval gate&#10;Each staged record carries a workflow status" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF4CE;strokeColor=#C19C00;fontColor=#665C00;fontSize=11;verticalAlign=top;spacingTop=6;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="390" y="430" width="380" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="state-unaccept" value="Unaccept&#10;(pending review)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#C19C00;fontColor=#665C00;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="410" y="500" width="140" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="staff" value="ERP staff reviews&#10;&amp; accepts (wizard)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#C19C00;fontColor=#665C00;fontSize=11;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="575" y="500" width="60" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="state-accept" value="Accepted&#10;(promoted)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#107C10;fontColor=#0B6A0B;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="660" y="500" width="90" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="gate-note" value="Staff select pending records in the Odoo UI and confirm. Only then are they turned into real ERP records." style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontSize=10;fontColor=#665C00;" vertex="1" parent="1">
+          <mxGeometry x="410" y="558" width="340" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- ============ TARGET: Odoo ERP ============ -->
+        <mxCell id="erp-zone" value="Target system — Odoo ERP (master data)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F3F9F1;strokeColor=#107C10;fontColor=#0B6A0B;verticalAlign=top;fontSize=12;fontStyle=1;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="880" y="120" width="260" height="420" as="geometry" />
+        </mxCell>
+        <mxCell id="erp-prodtmpl" value="product.template&#10;(official ERP product)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#107C10;fontColor=#323130;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="910" y="180" width="200" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="erp-partner" value="res.partner&#10;(customer / contact)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#107C10;fontColor=#605E5C;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="910" y="260" width="200" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="erp-sale" value="sale.order&#10;(confirmed sales order)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#107C10;fontColor=#605E5C;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="910" y="330" width="200" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="erp-downstream" value="Downstream ERP modules&#10;Inventory · Invoicing · PoS · Reporting" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#EAF4E8;strokeColor=#107C10;fontColor=#0B6A0B;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="910" y="410" width="200" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- Flows -->
+        <mxCell id="f1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#0078D4;strokeWidth=2;endArrow=block;fontSize=10;fontColor=#004578;" edge="1" parent="1" source="ecom" target="ingest">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f1-lbl" value="push data (HTTPS / REST)" style="text;html=1;strokeColor=none;fillColor=#EFF6FC;fontSize=10;fontColor=#004578;" vertex="1" parent="1">
+          <mxGeometry x="284" y="178" width="80" height="30" as="geometry" />
+        </mxCell>
+
+        <mxCell id="f2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#0078D4;strokeWidth=2;endArrow=block;" edge="1" parent="1" source="ingest" target="staging">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="f3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#C19C00;strokeWidth=2;endArrow=block;" edge="1" parent="1" source="staging" target="gate">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="f4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#C19C00;strokeWidth=2;endArrow=block;" edge="1" parent="1" source="state-unaccept" target="staff">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="f5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#107C10;strokeWidth=2;endArrow=block;" edge="1" parent="1" source="staff" target="state-accept">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="f6" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#107C10;strokeWidth=2;endArrow=block;fontSize=10;fontColor=#0B6A0B;exitX=1;exitY=0.5;exitDx=0;exitDy=0;" edge="1" parent="1" source="state-accept" target="erp-prodtmpl">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="820" y="525" />
+              <mxPoint x="820" y="210" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="f6-lbl" value="④ promote to&#10;ERP master data" style="text;html=1;strokeColor=none;fillColor=#F3F9F1;fontSize=10;fontColor=#0B6A0B;align=center;" vertex="1" parent="1">
+          <mxGeometry x="800" y="150" width="90" height="34" as="geometry" />
+        </mxCell>
+
+        <mxCell id="f7" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#107C10;strokeWidth=1;endArrow=block;dashed=1;" edge="1" parent="1" source="erp-prodtmpl" target="erp-downstream">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Legend -->
+        <mxCell id="legend" value="Legend" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#8A8886;fontColor=#323130;verticalAlign=top;fontSize=11;fontStyle=1;align=left;spacingLeft=8;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="40" y="580" width="300" height="140" as="geometry" />
+        </mxCell>
+        <mxCell id="lg1" value="Source (e-commerce)" style="text;html=1;fillColor=#FDF6E3;strokeColor=#D9A441;fontSize=10;fontColor=#8A6D1B;" vertex="1" parent="1">
+          <mxGeometry x="56" y="612" width="130" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="lg2" value="Connector / staging" style="text;html=1;fillColor=#DEECF9;strokeColor=#0078D4;fontSize=10;fontColor=#004578;" vertex="1" parent="1">
+          <mxGeometry x="56" y="642" width="130" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="lg3" value="Approval gate (human)" style="text;html=1;fillColor=#FFF4CE;strokeColor=#C19C00;fontSize=10;fontColor=#665C00;" vertex="1" parent="1">
+          <mxGeometry x="56" y="672" width="130" height="22" as="geometry" />
+        </mxCell>
+        <mxCell id="lg4" value="Target (Odoo ERP)" style="text;html=1;fillColor=#EAF4E8;strokeColor=#107C10;fontSize=10;fontColor=#0B6A0B;" vertex="1" parent="1">
+          <mxGeometry x="196" y="612" width="130" height="22" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

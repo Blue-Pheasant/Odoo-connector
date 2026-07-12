@@ -23,6 +23,24 @@ Digital transformation refers to the use of digital technologies to fundamentall
 We develop this Odoo addons for connect two platfrom `Odoo-ERP` and `E-Commerce`:
 ![Sale Preview](./static/description/ecom-erp.png)
 
+## :triangular_ruler: Architecture at a glance
+
+A layered Odoo addon on top of OCA `base_rest`. External data is **never written
+straight into ERP master data**: it lands in staging models and a staff member
+promotes it through an explicit approval gate (`Unaccept -> Accepted`).
+
+```mermaid
+flowchart LR
+    ECOM["E-commerce platform"] -->|HTTP| API["REST API (base_rest)"]
+    API --> STG[("Staging model<br/>work_flow_state = Unaccept")]
+    STG -->|staff approval wizard| MASTER[("ERP master<br/>work_flow_state = Accepted")]
+    MASTER --> DOWN["Inventory / PoS / Sales / Invoicing"]
+```
+
+The product ingest path is wired end-to-end; order and customer paths are partial
+or design-only - see the [implementation-status table](docs/architecture.md#implementation-status).
+Full technical docs live in **[docs/](docs/README.md)**.
+
 ## :rocket: Quick start
 
 **Run the site locally**
@@ -123,7 +141,12 @@ git push YOUR_REPO_URL master
 ------
 
 ## :books: Documentation
-If you want in-depth knowledge about this project, then we have written them under the in-depth documents, with all the love, spread of the Ho Chi Minh university of Technology students in this project. [Read more](docs/README.md) 
+In-depth technical documentation lives in **[docs/](docs/README.md)**:
+
+- [Architecture](docs/architecture.md) - layers, request/approval/error sequences, data model, file map, and known gaps
+- [Design proposal](docs/design-proposal.md) - problem, goals/non-goals, requirements, alternatives, risks, rollout
+- [Architecture Decision Records](docs/adr/) - one file per significant decision
+- [API reference](docs/api.md) - endpoints, auth, DTOs, examples, error codes
 
 I recorded a short demo video, you can access and watch it. [Watch demo](https://drive.google.com/file/d/1cyEKF2E4GdLQ6wTf2B4FHblO3akxth03/view?usp=sharing)
 

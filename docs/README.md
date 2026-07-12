@@ -1,17 +1,48 @@
-# Odoo Connector
-Overall view of Odoo connector parts:
-![Odoo connector](./diagram/Synchonorous-Intergration.svg)
+# Documentation
 
-The solution for data synchronization between sales websites and Odoo-ERP system is to develop extensions on Odoo that have the ability to create APIs to move data. This extension is developed on top of OCA's Rest framework, which allows REST APIs to be easily integrated and used much more than Odoo's default XML-RPC. To implement this solution, the team will follow the steps in the following order: 
-- Install the OCA REST framework packages: it provides a set of tools and libraries for building REST APIs in Odoo. 
-- Define API endpoints: These endpoints may include methods for creating, reading, updating, and deleting data, such as products, customers, transactions, and orders.
-- Write extensions: Use OCA's REST framework and Odoo development framework to write extensions that create API endpoints and handle data transfer between the sales funnel and the Odoo system.
-- Testing and implementing extensions: After extensions are written, they are tested to ensure that the APIs work properly and that data is transmitted correctly.
-- Integrate the API into the sales website: This can be done by adding code to the website that makes HTTP requests to the API endpoints to generate and read sales data.
+Technical documentation for **Odoo Connector** - a one-way integration addon that
+syncs products, customers, and orders from an e-commerce platform into Odoo ERP,
+built on the OCA `base_rest` framework.
 
-# Summary
-- Architecture
-    * [Architecture](architecture/architecture.md)
+> **Start here:** the [implementation-status table](architecture.md#implementation-status)
+> is the source of truth for what is actually wired up. The product ingest path is
+> working end-to-end; order and customer paths are partial or design-only.
 
-- Development
-    * [API services](development/api-services.md)
+## Overview
+
+```mermaid
+flowchart LR
+    ECOM["E-commerce platform"] -->|HTTP| API["REST API (base_rest)"]
+    API --> STG[("Staging model<br/>work_flow_state = Unaccept")]
+    STG -->|staff approval wizard| MASTER[("ERP master<br/>work_flow_state = Accepted")]
+    MASTER --> DOWN["Inventory / PoS / Sales / Invoicing"]
+```
+
+External data is never written straight into ERP master data: it lands in staging
+models and a staff member promotes it through an explicit approval gate.
+
+Editable diagram sources:
+[business](diagrams/odoo-connector-business.drawio) /
+[technical](diagrams/odoo-connector-technical.drawio) (draw.io).
+
+## Contents
+
+| Document | What it covers |
+|----------|----------------|
+| [architecture.md](architecture.md) | Layers, request/approval/error sequences, data model, file map, and known gaps. |
+| [design-proposal.md](design-proposal.md) | Problem, goals/non-goals, requirements, alternatives considered, risks, rollout. |
+| [adr/](adr/) | Architecture Decision Records - one file per significant decision. |
+| [api.md](api.md) | REST endpoints, auth, request/response DTOs, examples, error-code table. |
+
+### Architecture Decision Records
+
+- [ADR-0001](adr/adr-0001-staging-and-human-approval-gate.md) - Staging models with a human approval gate
+- [ADR-0002](adr/adr-0002-rest-via-oca-base_rest-over-xmlrpc.md) - REST via OCA `base_rest` instead of XML-RPC
+- [ADR-0003](adr/adr-0003-dual-api-cerberus-to-pydantic-migration.md) - Dual API generation: Cerberus -> Pydantic
+- [ADR-0004](adr/adr-0004-layered-controller-service-model.md) - Layered controller / service / model separation
+
+## Historical notes
+
+The `architecture/` and `development/` folders contain earlier project notes and
+diagrams. Some describe intended features (scheduled actions, reporting) that are
+not implemented in the current code; treat the documents above as authoritative.

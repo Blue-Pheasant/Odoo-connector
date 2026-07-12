@@ -16,12 +16,12 @@ Build the integration surface on the **OCA `base_rest` framework**
 [`__manifest__.py`](../../__manifest__.py). Controllers are thin `RestController`
 subclasses that register a `_root_path` and bind it to a service `_collection_name`;
 services are `Component`s that declare a `_usage`, and the framework generates
-REST routes and handles request/response validation and exception→HTTP mapping.
+REST routes and handles request/response validation and exception->HTTP mapping.
 
 ## Decision drivers
 - Resource-style URLs and HTTP verbs instead of RPC method dispatch.
 - First-class per-service request/response validation (Cerberus or Pydantic).
-- Centralized, framework-provided exception→HTTP translation.
+- Centralized, framework-provided exception->HTTP translation.
 - Reuse of Odoo's ORM, security, and transaction model (addon runs in-process).
 
 ## Consequences
@@ -36,7 +36,7 @@ REST routes and handles request/response validation and exception→HTTP mapping
   compared to a plain `http.Controller`.
 
 ## Alternatives considered
-- **Native XML-RPC/JSON-RPC** — rejected as the primary surface; couples clients
+- **Native XML-RPC/JSON-RPC** - rejected as the primary surface; couples clients
   to Odoo internals and lacks a REST-shaped, schema-first contract.
-- **Plain `http.Controller` routes** — rejected; would re-implement validation,
+- **Plain `http.Controller` routes** - rejected; would re-implement validation,
   routing conventions, and error mapping by hand.

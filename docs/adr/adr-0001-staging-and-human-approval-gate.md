@@ -26,11 +26,11 @@ that creates the corresponding master record and flips the staged record to
 
 **Negative / costs**
 - Adds latency and a manual step; unsuitable if real-time sync were required
-  (it is not — see [design-proposal.md](../design-proposal.md) non-goals).
+  (it is not - see [design-proposal.md](../design-proposal.md) non-goals).
 - Requires a wizard + ACL per domain.
 
 **Current limitations**
 - Only the **product** path implements the gate end-to-end.
 - The **order** service currently writes `sale.order` directly, bypassing this
-  decision — tracked as a gap in [architecture.md](../architecture.md#5-known-gaps--roadmap).
+  decision - tracked as a gap in [architecture.md](../architecture.md#5-known-gaps--roadmap).
 - **Customer** promotion is not implemented.

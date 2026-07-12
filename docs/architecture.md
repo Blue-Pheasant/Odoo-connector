@@ -9,9 +9,9 @@ ERP master data**. It lands in *staging models* first, and a staff member promot
 it to real ERP records through an explicit **approval gate**. See
 [ADR-0001](adr/adr-0001-staging-and-human-approval-gate.md) for the rationale.
 
-> **Read this first — implementation status.** This repository is a working
+> **Read this first - implementation status.** This repository is a working
 > prototype, not a finished product. Exactly one path is wired end-to-end
-> (product ingest → staging → approval → `product.template`). The table below is
+> (product ingest -> staging -> approval -> `product.template`). The table below is
 > the source of truth for what is real; the rest of this document describes the
 > intended design and calls out where code and intent diverge.
 
@@ -20,20 +20,20 @@ it to real ERP records through an explicit **approval gate**. See
 | Domain | Staging model | Legacy API (Cerberus) | Pydantic API | Approval wizard | Promotes to | Status |
 |---|---|---|---|---|---|---|
 | **Product** | `sync.product` | `get / search / create / update`, `auth=user` | `get / search` (read-only), `auth=public` | `accept.sync.product` | `product.template` | ✅ **Working end-to-end** |
-| **Order** | `sync.order` | `create` writes `sale.order` **directly** (bypasses staging), `auth=user` | `get / search` (read-only), `auth=public` | — | `sale.order` | ⚠️ **Partial / WIP** |
-| **Customer** | `sync_partner` (model only) | — | — | — | `res.partner` (intended) | ❌ **Design-only** |
-| **Ping / errors** | — | `exception.service` test harness | — | — | — | 🧪 base_rest demo |
+| **Order** | `sync.order` | `create` writes `sale.order` **directly** (bypasses staging), `auth=user` | `get / search` (read-only), `auth=public` | - | `sale.order` | ⚠️ **Partial / WIP** |
+| **Customer** | `sync_partner` (model only) | - | - | - | `res.partner` (intended) | ❌ **Design-only** |
+| **Ping / errors** | - | `exception.service` test harness | - | - | - | 🧪 base_rest demo |
 
-Legend: ✅ implemented and exercised · ⚠️ present but incomplete/inconsistent ·
-❌ not implemented · 🧪 framework scaffolding.
+Legend: ✅ implemented and exercised, ⚠️ present but incomplete/inconsistent ,
+❌ not implemented, 🧪 framework scaffolding.
 
 See [Known gaps & roadmap](#known-gaps--roadmap) for the full list.
 
 ## 1. Business view
 
-Data moves in **one direction** (e-commerce → ERP) and passes through a staging
-area with a human approval gate. The end-to-end product flow — the one path that
-is fully implemented — looks like this:
+Data moves in **one direction** (e-commerce -> ERP) and passes through a staging
+area with a human approval gate. The end-to-end product flow - the one path that
+is fully implemented - looks like this:
 
 ```mermaid
 flowchart LR
@@ -71,19 +71,19 @@ A layered Odoo addon on top of OCA `base_rest`, `base_rest_datamodel`,
 ```mermaid
 flowchart TD
     Client -->|HTTP| Controller
-    Controller -->|"_collection_name binds route → service collection"| Service
+    Controller -->|"_collection_name binds route -> service collection"| Service
     Service -->|ORM read/write| Model[("Staging model")]
     Model --> DB[(PostgreSQL)]
     Service -.->|"validate / serialize"| DTO["DTO<br/>(Cerberus schema or Pydantic model)"]
     Wizard["Approval wizard"] -->|promote| Master[("ERP master model")]
     Model -. "staff-triggered promotion" .-> Wizard
-    Service -.->|errors| Exc["base_rest → HTTP status mapping"]
+    Service -.->|errors| Exc["base_rest -> HTTP status mapping"]
 ```
 
 | Layer | Responsibility | Key files |
 |-------|----------------|-----------|
 | **Controller** | Register REST route prefixes and bind them to a service collection; set default auth. No business logic. | [`controllers/`](../controllers/) |
-| **Service** | Business logic: CRUD, search, image import by URL, ORM↔DTO mapping. Two generations (Cerberus, Pydantic). | [`services/`](../services/) |
+| **Service** | Business logic: CRUD, search, image import by URL, ORM<>DTO mapping. Two generations (Cerberus, Pydantic). | [`services/`](../services/) |
 | **Model** | Staging models carrying `work_flow_state`. | [`models/`](../models/) |
 | **Core (DTO)** | Pydantic request/response models (`orm_mode`) for the new API generation. | [`core/`](../core/) |
 | **Wizard** | Human-triggered promotion of staged records into ERP master data. | [`wizard/`](../wizard/) |
@@ -94,19 +94,19 @@ flowchart TD
 > Technical diagram (source):
 > [`diagrams/odoo-connector-technical.drawio`](diagrams/odoo-connector-technical.drawio).
 
-### File → responsibility
+### File -> responsibility
 
 | File | Responsibility |
 |------|----------------|
 | `controllers/product_controller.py` | Routes `/sync_product_api/v1/` (auth=user) and `/sync_pydantic_product_api/v1/` (auth=public). |
 | `controllers/order_controller.py` | Routes `/sync_order_api/v1/` (auth=user) and `/sync_pydantic_order_api/v1/` (auth=public). |
-| `controllers/ping_controller.py` | Routes `/ping/v1/` → base_rest ping + exception test services. |
-| `controllers/partner_controller.py` | **Empty** — no customer endpoint is registered. |
+| `controllers/ping_controller.py` | Routes `/ping/v1/` -> base_rest ping + exception test services. |
+| `controllers/partner_controller.py` | **Empty** - no customer endpoint is registered. |
 | `services/sync_product_services.py` | Legacy Cerberus product service: `get/search/create/update`, image import, `_to_json`. |
 | `services/sync_product_pydantic_services.py` | Pydantic product service: `get/search` (read-only). |
 | `services/sync_order_services.py` | Legacy order service: `create` writes to `sale.order` directly. |
 | `services/sync_order_pydantic_services.py` | Pydantic order service: `get/search` (read-only). |
-| `services/exception_services.py` | base_rest test harness demonstrating exception → HTTP mapping. |
+| `services/exception_services.py` | base_rest test harness demonstrating exception -> HTTP mapping. |
 | `models/sync_product.py` | `sync.product` staging model + `work_flow_state` + `_update_image`. |
 | `models/sync_order.py` | `sync.order` staging model (minimal fields). |
 | `models/sync_partner.py` | `sync_partner` staging model (no service consumes it yet). |
@@ -133,8 +133,8 @@ class SyncProductApiController(main.RestController):
 # services/sync_product_services.py
 class SyncProductService(Component):
     _inherit = "base.rest.service"
-    _usage = "sync_product"                       # → URL segment
-    _collection = "base.rest.product.services"    # ← matches controller
+    _usage = "sync_product"                       # -> URL segment
+    _collection = "base.rest.product.services"    # <- matches controller
 ```
 
 The resulting endpoint is `/<root_path>/<usage>/<method>`. See
@@ -142,7 +142,7 @@ The resulting endpoint is `/<root_path>/<usage>/<method>`. See
 
 ## 3. Request flow (sequence)
 
-### 3a. Product create (legacy Cerberus API — the working path)
+### 3a. Product create (legacy Cerberus API - the working path)
 
 ```mermaid
 sequenceDiagram
@@ -156,7 +156,7 @@ sequenceDiagram
     C->>Ctl: POST /sync_product_api/v1/sync_product/ (auth=user)
     Ctl->>Svc: dispatch create(**params)
     Note over Svc: Cerberus validates against _validator_create()
-    Svc->>M: create(vals)  → work_flow_state = "Unaccept"
+    Svc->>M: create(vals)  -> work_flow_state = "Unaccept"
     Svc->>Img: _import_image_by_url(image_url)
     Img-->>Svc: base64 (or ValueError)
     Svc->>M: _update_image(id, base64)
@@ -174,7 +174,7 @@ sequenceDiagram
     participant SP as sync.product
     participant PT as product.template
 
-    S->>SP: select rows → run "Accept products"
+    S->>SP: select rows -> run "Accept products"
     S->>W: create_products()
     loop each selected record with state = "Unaccept"
         W->>W: _prepare_product_values(record)
@@ -190,7 +190,7 @@ Domain and HTTP exceptions are translated into HTTP responses by **base_rest
 itself**, not by hand-rolled handlers in this addon. `services/exception_services.py`
 is a *test harness* (its own docstrings say "Services to test how exceptions are
 handled by base_rest") exposed through `/ping/v1/`. The mapping it demonstrates is
-documented in [api.md → Error handling](api.md#error-handling).
+documented in [api.md -> Error handling](api.md#error-handling).
 
 ## 4. Data model
 
@@ -227,12 +227,12 @@ erDiagram
     "sync.product" ||..|| "product.template" : "promoted by wizard"
 ```
 
-- **`sync.product`** — the richest model; carries the `work_flow_state` gate
+- **`sync.product`** - the richest model; carries the `work_flow_state` gate
   (`default='Unaccept'`). Includes an image imported by URL.
-- **`sync.order`** — minimal (`uniquid`, `date_order`, `partner_id`,
+- **`sync.order`** - minimal (`uniquid`, `date_order`, `partner_id`,
   `product_id`). The Pydantic order DTO expects many more fields than the model
   defines (see gaps).
-- **`sync_partner`** — full contact/address shape, but no service, controller,
+- **`sync_partner`** - full contact/address shape, but no service, controller,
   wizard, or ACL row references it yet.
 
 ## 5. Known gaps & roadmap
@@ -252,6 +252,6 @@ These are documented deliberately: identifying them is part of the design story.
 
 ## Related documents
 
-- [Design proposal](design-proposal.md) — the "why", alternatives, risks.
-- [Architecture Decision Records](adr/) — individual decisions.
-- [API reference](api.md) — endpoints, DTOs, error codes.
+- [Design proposal](design-proposal.md) - the "why", alternatives, risks.
+- [Architecture Decision Records](adr/) - individual decisions.
+- [API reference](api.md) - endpoints, DTOs, error codes.

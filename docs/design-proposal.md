@@ -1,11 +1,11 @@
-# Technical Design Proposal — E-commerce → Odoo ERP Connector
+# Technical Design Proposal - E-commerce -> Odoo ERP Connector
 
 | | |
 |---|---|
 | **Status** | Prototype / proposal |
 | **Author** | Blue Pheasant |
 | **Scope** | One-way sync of products, customers, and orders from an e-commerce platform into Odoo ERP |
-| **Related** | [architecture.md](architecture.md) · [ADRs](adr/) · [api.md](api.md) |
+| **Related** | [architecture.md](architecture.md), [ADRs](adr/), [api.md](api.md) |
 
 > Non-functional targets in this document are stated as **design goals**, not
 > measured results. This is a prototype; no production SLOs have been observed.
@@ -16,7 +16,7 @@ Small and medium enterprises (SMEs) adopting Odoo as their ERP typically already
 run one or more sales channels on an external e-commerce platform. Product
 catalogues, customers, and orders are created on the storefront, but finance,
 inventory, PoS, and reporting live in Odoo. Without integration, staff re-key
-data by hand — slow, and a source of errors that are expensive to unwind once a
+data by hand - slow, and a source of errors that are expensive to unwind once a
 wrong record has been invoiced or stock-moved.
 
 We need a mechanism to move catalogue, customer, and order data from the
@@ -43,23 +43,23 @@ data corrupt ERP master records.
 ## 3. Requirements
 
 ### Functional
-- FR1 — Accept product/customer/order payloads over HTTP.
-- FR2 — Persist incoming data to staging without touching ERP master data.
-- FR3 — Let staff review staged records and promote approved ones to ERP master.
-- FR4 — Import product images referenced by URL.
-- FR5 — Return consistent, typed responses and machine-readable errors.
+- FR1 - Accept product/customer/order payloads over HTTP.
+- FR2 - Persist incoming data to staging without touching ERP master data.
+- FR3 - Let staff review staged records and promote approved ones to ERP master.
+- FR4 - Import product images referenced by URL.
+- FR5 - Return consistent, typed responses and machine-readable errors.
 
 ### Non-functional (design goals)
-- **Data integrity** — external data cannot become ERP master data without an
+- **Data integrity** - external data cannot become ERP master data without an
   explicit human action. This is the primary quality attribute.
-- **Reliability** — a malformed payload fails its own request and never partially
+- **Reliability** - a malformed payload fails its own request and never partially
   corrupts master data. Staging is append-friendly and idempotent-by-`uuid`.
-- **Security** — authenticated write endpoints; secrets outside the repo; no SQL
-  built by string interpolation. *(See gaps — the prototype does not fully meet
+- **Security** - authenticated write endpoints; secrets outside the repo; no SQL
+  built by string interpolation. *(See gaps - the prototype does not fully meet
   the last two yet.)*
-- **Maintainability** — thin controllers, business logic in services, persistence
+- **Maintainability** - thin controllers, business logic in services, persistence
   in models, so the REST layer can change without touching domain logic.
-- **Portability** — any storefront that can make an HTTP request can integrate;
+- **Portability** - any storefront that can make an HTTP request can integrate;
   no Odoo client library required.
 
 ## 4. Proposed solution
@@ -68,17 +68,17 @@ A layered Odoo addon on top of OCA `base_rest`, with two structural pillars:
 
 1. **Staging + approval gate.** Incoming records land in staging models
    (`sync.product`, `sync.order`, `sync_partner`) carrying a
-   `work_flow_state` (`Unaccept → Accepted`). A wizard promotes approved rows into
+   `work_flow_state` (`Unaccept -> Accepted`). A wizard promotes approved rows into
    ERP master models (`product.template`, `sale.order`, `res.partner`). Master
-   data is only ever created by a staff action. → [ADR-0001](adr/adr-0001-staging-and-human-approval-gate.md)
+   data is only ever created by a staff action. -> [ADR-0001](adr/adr-0001-staging-and-human-approval-gate.md)
 
-2. **Layered controller → service → model.** Controllers register routes and auth
-   only; services hold business logic; models persist. → [ADR-0004](adr/adr-0004-layered-controller-service-model.md)
+2. **Layered controller -> service -> model.** Controllers register routes and auth
+   only; services hold business logic; models persist. -> [ADR-0004](adr/adr-0004-layered-controller-service-model.md)
 
 The REST surface is provided by OCA `base_rest` rather than Odoo's default
-XML-RPC → [ADR-0002](adr/adr-0002-rest-via-oca-base_rest-over-xmlrpc.md), and a
+XML-RPC -> [ADR-0002](adr/adr-0002-rest-via-oca-base_rest-over-xmlrpc.md), and a
 second, Pydantic-based API generation was started alongside the original
-Cerberus-validated one → [ADR-0003](adr/adr-0003-dual-api-cerberus-to-pydantic-migration.md).
+Cerberus-validated one -> [ADR-0003](adr/adr-0003-dual-api-cerberus-to-pydantic-migration.md).
 
 See [architecture.md](architecture.md) for diagrams and the request sequences.
 
@@ -89,8 +89,8 @@ See [architecture.md](architecture.md) for diagrams and the request sequences.
 ERP master data. External data quality is untrusted, and master records are
 expensive to correct once downstream documents (invoices, stock moves) reference
 them. Staging + approval trades a manual step and some latency for integrity and
-auditability — acceptable because catalogue/customer sync is not real-time-critical.
-*(Note: the order path currently violates this and writes `sale.order` directly —
+auditability - acceptable because catalogue/customer sync is not real-time-critical.
+*(Note: the order path currently violates this and writes `sale.order` directly -
 tracked as a gap, not an endorsed alternative.)*
 
 ### 5.2 Odoo's native XML-RPC / JSON-RPC
@@ -117,13 +117,13 @@ records (with the wizard as fallback) is a reasonable future refinement.
 
 Staging models are deliberately flat and loosely typed so ingest tolerates upstream
 variation; normalization happens at promotion. Field-level detail and an ER sketch
-are in [architecture.md → Data model](architecture.md#4-data-model).
+are in [architecture.md -> Data model](architecture.md#4-data-model).
 
 | Staging model | Promotes to | Gate field |
 |---|---|---|
 | `sync.product` ([models/sync_product.py](../models/sync_product.py)) | `product.template` | `work_flow_state` |
-| `sync.order` ([models/sync_order.py](../models/sync_order.py)) | `sale.order` | — (no gate yet) |
-| `sync_partner` ([models/sync_partner.py](../models/sync_partner.py)) | `res.partner` (intended) | — (not implemented) |
+| `sync.order` ([models/sync_order.py](../models/sync_order.py)) | `sale.order` | - (no gate yet) |
+| `sync_partner` ([models/sync_partner.py](../models/sync_partner.py)) | `res.partner` (intended) | - (not implemented) |
 
 ## 7. API design
 
@@ -151,23 +151,23 @@ in [api.md](api.md).
 
 ## 9. Rollout / migration plan
 
-**Cerberus → Pydantic (strangler).** The legacy Cerberus services carry today's
+**Cerberus -> Pydantic (strangler).** The legacy Cerberus services carry today's
 write traffic; the Pydantic generation is stood up alongside them on separate URL
 prefixes so nothing existing breaks. Planned progression:
 
-1. **Now** — Pydantic endpoints are read-only (`get/search`); all writes on Cerberus.
-2. **Next** — port `create/update` to Pydantic; add contract tests; align the order
+1. **Now** - Pydantic endpoints are read-only (`get/search`); all writes on Cerberus.
+2. **Next** - port `create/update` to Pydantic; add contract tests; align the order
    DTO with its model.
-3. **Then** — migrate storefront clients to the Pydantic prefixes.
-4. **Finally** — retire the Cerberus services and the duplicate routes.
+3. **Then** - migrate storefront clients to the Pydantic prefixes.
+4. **Finally** - retire the Cerberus services and the duplicate routes.
 
 Because the two generations are isolated by prefix and share the same models, the
 cutover is incremental and reversible rather than a big-bang rewrite.
-→ [ADR-0003](adr/adr-0003-dual-api-cerberus-to-pydantic-migration.md)
+-> [ADR-0003](adr/adr-0003-dual-api-cerberus-to-pydantic-migration.md)
 
 ## 10. Open questions
 
 - Should orders ever auto-promote, or always require approval like products?
 - Is customer sync in scope for v1, or deferred? (Model exists; no service.)
-- What is the authentication model for storefront clients — Odoo user, API key,
+- What is the authentication model for storefront clients - Odoo user, API key,
   or a dedicated integration user with a scoped ACL?

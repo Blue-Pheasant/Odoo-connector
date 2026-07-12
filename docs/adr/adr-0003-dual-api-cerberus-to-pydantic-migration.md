@@ -1,4 +1,4 @@
-# ADR-0003: Dual API generation — Cerberus → Pydantic (strangler migration)
+# ADR-0003: Dual API generation - Cerberus -> Pydantic (strangler migration)
 
 ## Status
 Accepted; in progress. The Pydantic generation is read-only today.
@@ -41,7 +41,7 @@ generation is retired only once no client depends on it. This is a
 - The Pydantic generation implements only `get`/`search` (read-only); **all writes
   remain on Cerberus**, so this is not yet a completed migration.
 - Pydantic endpoints are `auth="public"` while their Cerberus counterparts are
-  `auth="user"` — an inconsistency to resolve.
+  `auth="user"` - an inconsistency to resolve.
 - `PydanticSyncOrder` declares fields the `sync.order` model does not have, so the
   order Pydantic endpoints do not function yet.
 

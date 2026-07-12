@@ -1,4 +1,5 @@
 from thecoffeehouse import *
+import os
 import requests
 from requests.auth import HTTPBasicAuth
 
@@ -6,15 +7,15 @@ HOST = "https://odoo.hoctapkethop.com/api-docs"
 TIME_OUT = 10
 ENDPOINT =  "https://odoo.hoctapkethop.com/sync_product_api/v1/sync_product/"
 SEARCH = "https://odoo.hoctapkethop.com/sync_pydantic_product_api/v1/sync_product_pydantic/search"
-APIKEY = "968eeaa2-9d5e-4947-a9eb-4a0d5e5903fb"
+APIKEY = os.environ["ODOO_API_KEY"]
 LOGIN = "https://odoo.hoctapkethop.com/web/session/authenticate"
 
 data = {
     "jsonrpc": "2.0",
     "params": {
-        "login": "long.vo2k1@hcmut.edu.vn",
-        "password": "0979172290Aa",
-        "db": "erp"
+        "login": os.environ["ODOO_LOGIN"],
+        "password": os.environ["ODOO_PASSWORD"],
+        "db": os.environ.get("ODOO_DB", "erp")
     }
 }
 

@@ -1,3 +1,5 @@
+
+
 <p align="center">
   <a href="https://github.com/Blue-Pheasant/Odoo-connector">
     <img alt="Odoo Contributer" src="./static/description/odoo-icon.png" width="100" />
@@ -65,7 +67,7 @@ cd Odoo-connector
 
 Install all the dependencies in `__manifest__.py`
 ```bash
-pip -r install requirements.txt
+pip install jsondiff extendable-pydantic pydantic
 ```
 
 ### Step 3: Install addons on Odoo Admin UI
